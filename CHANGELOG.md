@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/groundsgg/library-i18n/compare/v0.5.0...v0.6.0) (2026-11-28)
+
+
+### Features
+
+* share readable language names and player wording rules ([#24](https://github.com/groundsgg/library-i18n/issues/24)) ([c003db1](https://github.com/groundsgg/library-i18n/commit/c003db1d0d30d17e5200a7362ffd137bb896a0a0))
+
 ## [0.5.0](https://github.com/groundsgg/library-i18n/compare/v0.4.4...v0.5.0) (2026-11-27)
 
 
