@@ -11,7 +11,7 @@ source.sendMessage(Component.text("Player not found.", NamedTextColor.RED))
 ```
 
 That line decides three separate things at once — the wording, the colour, and the
-language — and it decides the language as *English, always*. A German client that
+language — and it decides the language as _English, always_. A German client that
 announced `de_DE` on login gets English anyway, and the only way to change the wording
 is a code change by someone who can build a plugin.
 
@@ -76,12 +76,12 @@ alternative is a `PREFIX` constant per repo, which is how chat ended up with `[P
 
 The shared layout bundle controls the brand, localized category, separators and placeholder order. With verified pack readiness the header is `[Logo] · Friends |`; otherwise it is `[Grounds] Friends |`. The logo stays white and separators use secondary (`#C1B9AA`). Context colours are fixed, independent of level. The level owns the body root colour, including legacy bundle root colours; explicit child highlights, fonts and click/hover events survive.
 
-| Level | Body base colour |
-| --- | --- |
-| `INFO` | warm white `#F3F0EA` |
+| Level     | Body base colour     |
+| --------- | -------------------- |
+| `INFO`    | warm white `#F3F0EA` |
 | `SUCCESS` | soft green `#A4CE87` |
-| `WARNING` | amber `#F0C36A` |
-| `ERROR` | coral `#F28B82` |
+| `WARNING` | amber `#F0C36A`      |
+| `ERROR`   | coral `#F28B82`      |
 
 `SystemMessageColors` owns this palette and fixed context colours: General `#C1B9AA`, Friends `#79C9BE`, Party `#B8A0DA`, Match `#8EB8E8`, Story `#E7B84B`. System status must be declared in `SystemMessageKey.level`; it is never inferred from wording, key names or bundle markup.
 
@@ -93,11 +93,11 @@ Implement `SystemMessageKey` to give a key an explicit `SystemCategory`. Existin
 
 Three entry points, and the difference between them is only who is talking:
 
-| Call | Prefixed | For |
-| --- | --- | --- |
-| `send` | yes | the platform talking to a player — confirmations, errors, announcements |
-| `sendUnprefixed` | no | a player talking — chat lines, private messages, staff chat |
-| `render` | no | not chat at all — lore, titles, inventory names, book pages |
+| Call             | Prefixed | For                                                                     |
+| ---------------- | -------- | ----------------------------------------------------------------------- |
+| `send`           | yes      | the platform talking to a player — confirmations, errors, announcements |
+| `sendUnprefixed` | no       | a player talking — chat lines, private messages, staff chat             |
+| `render`         | no       | not chat at all — lore, titles, inventory names, book pages             |
 
 A bundle that holds only conversation lines can opt out once, at construction, instead of
 at every call:
@@ -152,14 +152,14 @@ friend.request.sent=Friend request sent to <text><target></text>.
 friend.list.offline=<muted> (offline)
 ```
 
-| Tag | Token | Use |
-| --- | --- | --- |
-| `<text>` | `--text` | body text |
-| `<muted>` | `--text-muted` | secondary inline hints and subordinate values |
-| `<faint>` | `--text-faint` | brackets, punctuation |
-| `<accent>` | `--accent` | **interactive text only** — links, click-to-run |
-| `<accent-deep>` | `--accent-deep` | subdued accents in authored content |
-| `<success>` `<warning>` `<danger>` `<info>` | state colours | what they say |
+| Tag                                         | Token           | Use                                             |
+| ------------------------------------------- | --------------- | ----------------------------------------------- |
+| `<text>`                                    | `--text`        | body text                                       |
+| `<muted>`                                   | `--text-muted`  | secondary inline hints and subordinate values   |
+| `<faint>`                                   | `--text-faint`  | brackets, punctuation                           |
+| `<accent>`                                  | `--accent`      | **interactive text only** — links, click-to-run |
+| `<accent-deep>`                             | `--accent-deep` | subdued accents in authored content             |
+| `<success>` `<warning>` `<danger>` `<info>` | state colours   | what they say                                   |
 
 These are the **dark** set of tokens. There is no light set here: a client cannot tell us
 what its chat background looks like, and over a Minecraft world there is one right answer.
@@ -197,7 +197,7 @@ Placeholder names are MiniMessage tag names: lowercase, `[a-z0-9_-]`.
 expose it through that same Adventure pointer, so this works identically on all three.
 
 An audience that announced nothing gets the fallback (English). A locale with no
-bundle gets the fallback too, and specifically *not* the JVM default locale, which
+bundle gets the fallback too, and specifically _not_ the JVM default locale, which
 `ResourceBundle` would otherwise use — that would make a container's `LANG` decide
 what players read.
 
@@ -299,3 +299,13 @@ enum class FriendsMessage(override val id: String, override val level: SystemLev
 ```
 
 The new chat API is still unreleased; its consumer PRs migrate with it. Existing published `Translations.forBundle` factories are unchanged.
+
+## Player-facing wording
+
+System feedback addresses its reader directly: “You have sent Alex a friend request” or “Du hast Alex eine Freundschaftsanfrage gesendet.” Keep separate copy for the actor, the target and other recipients. Labels and actions can stay short; a broadcast must not imply that every recipient performed the action. Preserve the speaker's role in NPC dialogue and the original content of player-authored chat.
+
+Describe the actual outcome. A connection in progress is not an arrival, a submitted request is not confirmed delivery, and a session preference is not a confirmed durable save. Explain the effect on the reader and a useful next step when one is available. Keep wording in the owning plugin's bundle, preserve placeholders and rich actions, and check the existing layout limits when changing text.
+
+Use `SupportedLocales.displayName(language, readerLocale)` for a full language name. For a selection that remains understandable after an accidental language change, `SupportedLocales.commandChoices()` returns native names with commands, for example `Deutsch (/lang de)`. The settings picker and the command should derive their choices from `SupportedLocales.ALL`.
+
+Resolve the locale for each recipient, including cross-proxy delivery. Before the client language is known, use the explicit source-language fallback. Existing bundle checks can be run locally; these wording rules do not require adding CI workflows.
