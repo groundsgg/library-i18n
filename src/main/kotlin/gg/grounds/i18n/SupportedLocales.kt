@@ -11,4 +11,13 @@ import java.util.Locale
 object SupportedLocales {
     @JvmField
     val ALL: List<Locale> = listOf(Locale.ENGLISH, Locale.GERMAN, Locale.FRENCH, Locale.of("es"))
+
+    /** The language name in the reader's language, without a regional suffix. */
+    @JvmStatic
+    fun displayName(language: Locale, reader: Locale): String = language.getDisplayLanguage(reader)
+
+    /** Native names keep the picker usable even when the reader selected the wrong language. */
+    @JvmStatic
+    fun commandChoices(): String =
+        ALL.joinToString(", ") { "${displayName(it, it)} (/lang ${it.language})" }
 }
